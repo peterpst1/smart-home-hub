@@ -1,0 +1,29 @@
+<header
+    xmlns:th="http://www.thymeleaf.org"
+    th:fragment="header(title)"
+    class="topbar"
+>
+    <div class="d-flex align-items-center gap-3">
+        <button
+            class="btn sidebar-toggle"
+            id="sidebarToggle"
+            type="button"
+            aria-label="Toggle navigation"
+        >
+            <i class="bi bi-list"></i>
+        </button>
+
+        <h1 class="topbar-title" th:text="${title}">Dashboard</h1>
+    </div>
+
+    <div class="topbar-user">
+        <div class="user-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div>
+            <div class="user-name">Administrator</div>
+            <div class="user-role">System Management</div>
+        </div>
+    </div>
+</header>

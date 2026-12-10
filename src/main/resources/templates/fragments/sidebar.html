@@ -1,0 +1,91 @@
+<aside
+    xmlns:th="http://www.thymeleaf.org"
+    th:fragment="sidebar(activePage)"
+    class="sidebar"
+    id="sidebar"
+>
+    <div class="sidebar-brand">
+        <i class="bi bi-house-gear-fill"></i>
+
+        <div>
+            <span class="brand-name">SmartHomeHub</span>
+            <span class="brand-subtitle">Management System</span>
+        </div>
+    </div>
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <nav class="sidebar-nav">
+        <a
+            th:href="@{/}"
+            class="sidebar-link"
+            th:classappend="${activePage == 'dashboard'} ? 'active' : ''"
+        >
+            <i class="bi bi-grid-1x2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a
+            th:href="@{/devices}"
+            class="sidebar-link"
+            th:classappend="${activePage == 'device'} ? 'active' : ''"
+        >
+            <i class="bi bi-cpu"></i>
+            <span>Devices</span>
+        </a>
+
+        <a
+            th:href="@{/events}"
+            class="sidebar-link"
+            th:classappend="${activePage == 'event'} ? 'active' : ''"
+        >
+            <i class="bi bi-activity"></i>
+            <span>Events</span>
+        </a>
+
+        <a
+            th:href="@{/automation}"
+            class="sidebar-link"
+            th:classappend="${activePage == 'automation'} ? 'active' : ''"
+        >
+            <i class="bi bi-diagram-3"></i>
+            <span>Automation</span>
+        </a>
+
+        <div class="sidebar-label">CUSTOMER MANAGEMENT</div>
+
+        <a
+            th:href="@{/customers}"
+            class="sidebar-link"
+            th:classappend="${activePage == 'customer'} ? 'active' : ''"
+        >
+            <i class="bi bi-people"></i>
+            <span>Customers</span>
+        </a>
+
+        <a
+            th:href="@{/subscriptions}"
+            class="sidebar-link"
+            th:classappend="${activePage == 'subscription'} ? 'active' : ''"
+        >
+            <i class="bi bi-credit-card"></i>
+            <span>Subscriptions</span>
+        </a>
+
+        <div class="sidebar-label">ANALYTICS</div>
+
+        <a
+            th:href="@{/reports}"
+            class="sidebar-link"
+            th:classappend="${activePage == 'reporting'} ? 'active' : ''"
+        >
+            <i class="bi bi-bar-chart-line"></i>
+            <span>Reports</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <i class="bi bi-database"></i>
+        DBMS Course Project
+    </div>
+</aside>

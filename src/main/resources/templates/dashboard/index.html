@@ -1,0 +1,209 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout(
+          'Dashboard', 'dashboard', ~{::section})}"
+>
+    <section>
+        <div class="page-heading">
+            <h2>System Overview</h2>
+            <p>Monitor your smart home devices, customers and automation.</p>
+        </div>
+
+        <!-- Statistics -->
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Customers</div>
+                        <div class="stat-value" th:text="${stats['customers']}">
+                            0
+                        </div>
+                    </div>
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Hubs</div>
+                        <div class="stat-value" th:text="${stats['hubs']}">
+                            0
+                        </div>
+                    </div>
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-router"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Devices</div>
+                        <div class="stat-value" th:text="${stats['devices']}">
+                            0
+                        </div>
+                    </div>
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Automation Rules</div>
+                        <div class="stat-value" th:text="${stats['rules']}">
+                            0
+                        </div>
+                    </div>
+                    <div class="stat-icon icon-orange">
+                        <i class="bi bi-diagram-3"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Readings</div>
+                        <div class="stat-value" th:text="${stats['readings']}">
+                            0
+                        </div>
+                    </div>
+                    <div class="stat-icon icon-cyan">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Events</div>
+                        <div class="stat-value" th:text="${stats['events']}">
+                            0
+                        </div>
+                    </div>
+                    <div class="stat-icon icon-red">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device categories and connectivity -->
+
+        <div class="row g-3 mb-4">
+            <div class="col-lg-7">
+                <div class="content-card">
+                    <h3 class="card-heading">Devices by Category</h3>
+
+                    <div
+                        class="category-item"
+                        th:each="category : ${categories}"
+                    >
+                        <div class="category-label">
+                            <span th:text="${category['category']}"></span>
+
+                            <strong th:text="${category['total']}"></strong>
+                        </div>
+
+                        <div class="progress">
+                            <div
+                                class="progress-bar"
+                                th:style="${'width: ' +
+                                 (stats['devices'] > 0
+                                 ? category['total'] * 100.0 / stats['devices']
+                                 : 0) + '%'}"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <p class="text-muted" th:if="${categories.isEmpty()}">
+                        No devices available.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="content-card">
+                    <h3 class="card-heading">Device Connectivity</h3>
+
+                    <div class="status-item">
+                        <span>
+                            <span class="status-dot status-online"></span>
+                            Online
+                        </span>
+
+                        <strong th:text="${stats['onlineDevices']}">0</strong>
+                    </div>
+
+                    <div class="status-item">
+                        <span>
+                            <span class="status-dot status-offline"></span>
+                            Offline
+                        </span>
+
+                        <strong th:text="${stats['offlineDevices']}">0</strong>
+                    </div>
+
+                    <div class="status-item">
+                        <span>Total Devices</span>
+
+                        <strong th:text="${stats['devices']}">0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent events -->
+
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="card-heading mb-0">Recent Events</h3>
+
+                <a th:href="@{/events}" class="btn btn-outline-primary btn-sm">
+                    View All Events
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Event ID</th>
+                            <th>Device</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="event : ${recentEvents}">
+                            <td th:text="${event['eid']}"></td>
+                            <td th:text="${event['devname']}"></td>
+                            <td th:text="${event['category']}"></td>
+                            <td th:text="${event['description']}"></td>
+                            <td th:text="${event['event_time']}"></td>
+                        </tr>
+
+                        <tr th:if="${recentEvents.isEmpty()}">
+                            <td colspan="5" class="text-center text-muted">
+                                No events available.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</html>
