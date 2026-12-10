@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(
+          'Reports', 'reporting', ~{::section})}">
+
+<body>
+
+<section>
+
+    <!-- PAGE HEADING -->
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="mb-1">Reports & Analytics</h2>
+
+            <p class="text-secondary mb-0">
+                Analyze device activity, customer subscriptions
+                and automation usage.
+            </p>
+        </div>
+
+        <a th:href="@{/reports}"
+           class="btn btn-outline-primary">
+
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh Reports
+
+        </a>
+
+    </div>
+
+    <!-- READING STATISTICS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="stat-card h-100">
+
+                <div class="d-flex justify-content-between align-items-center w-100">
+
+                    <div>
+
+                        <div class="stat-label">Total Devices</div>
+
+                        <div class="stat-value"
+                             th:text="${averageReadings['total_devices']}">
+                            0
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="stat-card h-100">
+
+                <div class="d-flex justify-content-between align-items-center w-100">
+
+                    <div>
+
+                        <div class="stat-label">Total Readings</div>
+
+                        <div class="stat-value"
+                             th:text="${averageReadings['total_readings']}">
+                            0
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-activity"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="stat-card h-100">
+
+                <div class="d-flex justify-content-between align-items-center w-100">
+
+                    <div>
+
+                        <div class="stat-label">
+                            Average Readings per Device
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(
+                                 averageReadings['average_readings'], 1, 2)}">
+                            0.00
+                        </div>
+
+                    </div>
+
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-bar-chart"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- REPORT 1: MONTHLY EVENTS BY CATEGORY -->
+
+    <div class="content-card mb-4">
+
+        <div class="card-heading mb-4">
+
+            <div>
+
+                <h5 class="mb-1">
+                    Events per Device Category per Month
+                </h5>
+
+                <p class="text-secondary small mb-0">
+                    Monthly event activity across all device categories.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div th:unless="${monthlyEvents.isEmpty()}">
+
+            <div class="report-chart-container mb-4">
+
+                <canvas id="monthlyEventsChart"></canvas>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table id="monthlyEventsTable"
+                       class="table align-middle mb-0">
+
+                    <thead>
+
+                    <tr>
+                        <th>Month</th>
+                        <th>Device Category</th>
+                        <th class="text-end">Total Events</th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="event : ${monthlyEvents}">
+
+                        <td th:text="${event['month']}">
+                            2026-06
+                        </td>
+
+                        <td>
+
+                            <span class="category-badge"
+                                  th:text="${event['category']}">
+                                CAMERA
+                            </span>
+
+                        </td>
+
+                        <td class="text-end fw-semibold"
+                            th:text="${event['event_count']}">
+                            0
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div th:if="${monthlyEvents.isEmpty()}"
+             class="empty-state">
+
+            <i class="bi bi-calendar-event"></i>
+
+            <h5>No event data available</h5>
+
+            <p class="text-secondary mb-0">
+                Monthly statistics will appear when events are recorded.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- REPORT 2: AVERAGE READINGS PER DEVICE -->
+
+    <div class="content-card mb-4">
+
+        <div class="card-heading mb-4">
+
+            <div>
+
+                <h5 class="mb-1">
+                    Average Number of Readings per Device
+                </h5>
+
+                <p class="text-secondary small mb-0">
+                    Average recorded readings across all registered devices,
+                    including devices without readings.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+
+                <div class="report-metric">
+
+                    <div class="report-metric-label">
+                        Total Readings
+                    </div>
+
+                    <div class="report-metric-value"
+                         th:text="${averageReadings['total_readings']}">
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="report-metric">
+
+                    <div class="report-metric-label">
+                        Total Devices
+                    </div>
+
+                    <div class="report-metric-value"
+                         th:text="${averageReadings['total_devices']}">
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="report-metric">
+
+                    <div class="report-metric-label">
+                        Average Readings
+                    </div>
+
+                    <div class="report-metric-value text-primary"
+                         th:text="${#numbers.formatDecimal(
+                             averageReadings['average_readings'], 1, 2)}">
+                        0.00
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="report-formula mt-4">
+
+            <span class="text-secondary">
+                Average Readings per Device =
+            </span>
+
+            <strong>Total Readings / Total Devices</strong>
+
+        </div>
+
+        <div class="form-text mt-3">
+
+            <i class="bi bi-info-circle me-1"></i>
+
+            This report measures the number of readings,
+            not the average value of sensor readings.
+
+        </div>
+
+    </div>
+
+    <!-- REPORT 3: TOP 10 DEVICES BY EVENTS -->
+
+    <div class="content-card mb-4">
+
+        <div class="card-heading mb-4">
+
+            <div>
+
+                <h5 class="mb-1">
+                    Top 10 Devices by Number of Events
+                </h5>
+
+                <p class="text-secondary small mb-0">
+                    Devices ranked by their total recorded events.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div th:unless="${topDevices.isEmpty()}">
+
+            <div class="report-chart-container report-ranking-chart mb-4">
+
+                <canvas id="topDevicesChart"></canvas>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table id="topDevicesTable"
+                       class="table align-middle mb-0">
+
+                    <thead>
+
+                    <tr>
+                        <th>Rank</th>
+                        <th>Device ID</th>
+                        <th>Device Name</th>
+                        <th>Category</th>
+                        <th class="text-end">Total Events</th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="device, iteration : ${topDevices}">
+
+                        <td>
+
+                            <span class="report-rank"
+                                  th:classappend="${iteration.count <= 3}
+                                      ? 'report-rank-top'
+                                      : ''"
+                                  th:text="${iteration.count}">
+                                1
+                            </span>
+
+                        </td>
+
+                        <td class="text-secondary"
+                            th:text="${'#' + device['did']}">
+                            #1
+                        </td>
+
+                        <td>
+
+                            <a th:href="@{/devices/{did}(did=${device['did']})}"
+                               class="fw-medium text-decoration-none"
+                               th:text="${device['devname']}">
+                                Device Name
+                            </a>
+
+                        </td>
+
+                        <td>
+
+                            <span class="category-badge"
+                                  th:text="${device['category']}">
+                                CAMERA
+                            </span>
+
+                        </td>
+
+                        <td class="text-end fw-semibold"
+                            th:text="${device['event_count']}">
+                            0
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div th:if="${topDevices.isEmpty()}"
+             class="empty-state">
+
+            <i class="bi bi-cpu"></i>
+
+            <h5>No devices available</h5>
+
+            <p class="text-secondary mb-0">
+                Register devices to view their event rankings.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- REPORT 4: CUSTOMERS WITH HIGHEST MONTHLY COST -->
+
+    <div class="content-card mb-4">
+
+        <div class="card-heading mb-4">
+
+            <div>
+
+                <h5 class="mb-1">
+                    Customers with Highest Monthly Cost
+                </h5>
+
+                <p class="text-secondary small mb-0">
+                    Customers ranked by the combined monthly cost
+                    of their hub subscription plans.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div th:unless="${customerCosts.isEmpty()}">
+
+            <div class="report-chart-container report-ranking-chart mb-4">
+
+                <canvas id="customerCostsChart"></canvas>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table id="customerCostsTable"
+                       class="table align-middle mb-0">
+
+                    <thead>
+
+                    <tr>
+                        <th>Rank</th>
+                        <th>Customer ID</th>
+                        <th>Customer Name</th>
+                        <th>Owned Hubs</th>
+                        <th class="text-end">Monthly Cost</th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="customer, iteration : ${customerCosts}">
+
+                        <td>
+
+                            <span class="report-rank"
+                                  th:classappend="${iteration.count <= 3}
+                                      ? 'report-rank-top'
+                                      : ''"
+                                  th:text="${iteration.count}">
+                                1
+                            </span>
+
+                        </td>
+
+                        <td class="text-secondary"
+                            th:text="${'#' + customer['cid']}">
+                            #1
+                        </td>
+
+                        <td>
+
+                            <a th:href="@{/customers/{cid}(cid=${customer['cid']})}"
+                               class="fw-medium text-decoration-none"
+                               th:text="${customer['name']}">
+                                Customer Name
+                            </a>
+
+                        </td>
+
+                        <td th:text="${customer['hub_count']}">
+                            0
+                        </td>
+
+                        <td class="text-end fw-semibold"
+                            th:data-value="${customer['monthly_cost']}"
+                            th:text="${'$' + #numbers.formatDecimal(
+                                customer['monthly_cost'], 1, 2)}">
+                            $0.00
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div th:if="${customerCosts.isEmpty()}"
+             class="empty-state">
+
+            <i class="bi bi-people"></i>
+
+            <h5>No customers available</h5>
+
+            <p class="text-secondary mb-0">
+                Customer subscription costs will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- REPORT 5: NUMBER OF RULES PER CUSTOMER -->
+
+    <div class="content-card mb-4">
+
+        <div class="card-heading mb-4">
+
+            <div>
+
+                <h5 class="mb-1">
+                    Number of Rules per Customer
+                </h5>
+
+                <p class="text-secondary small mb-0">
+                    Total automation rules associated with each
+                    customer's registered hubs.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div th:unless="${customerRules.isEmpty()}">
+
+            <div class="report-chart-container report-ranking-chart mb-4">
+
+                <canvas id="customerRulesChart"></canvas>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table id="customerRulesTable"
+                       class="table align-middle mb-0">
+
+                    <thead>
+
+                    <tr>
+                        <th>Rank</th>
+                        <th>Customer ID</th>
+                        <th>Customer Name</th>
+                        <th class="text-end">Total Rules</th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="customer, iteration : ${customerRules}">
+
+                        <td>
+
+                            <span class="report-rank"
+                                  th:classappend="${iteration.count <= 3}
+                                      ? 'report-rank-top'
+                                      : ''"
+                                  th:text="${iteration.count}">
+                                1
+                            </span>
+
+                        </td>
+
+                        <td class="text-secondary"
+                            th:text="${'#' + customer['cid']}">
+                            #1
+                        </td>
+
+                        <td>
+
+                            <a th:href="@{/customers/{cid}(cid=${customer['cid']})}"
+                               class="fw-medium text-decoration-none"
+                               th:text="${customer['name']}">
+                                Customer Name
+                            </a>
+
+                        </td>
+
+                        <td class="text-end fw-semibold"
+                            th:text="${customer['rule_count']}">
+                            0
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div th:if="${customerRules.isEmpty()}"
+             class="empty-state">
+
+            <i class="bi bi-diagram-3"></i>
+
+            <h5>No customer data available</h5>
+
+            <p class="text-secondary mb-0">
+                Customer automation statistics will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- REPORT INFORMATION -->
+
+    <div class="content-card">
+
+        <div class="d-flex align-items-start gap-3">
+
+            <i class="bi bi-info-circle text-primary fs-5"></i>
+
+            <div>
+
+                <h6 class="mb-1">About These Reports</h6>
+
+                <p class="text-secondary small mb-0">
+
+                    All reports are generated directly from the current
+                    database records. Refresh the page to retrieve
+                    the latest statistics.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CHART SCRIPTS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script th:src="@{/js/reporting.js}"></script>
+
+</section>
+
+</body>
+
+</html>
