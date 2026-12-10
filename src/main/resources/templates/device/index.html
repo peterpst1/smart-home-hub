@@ -1,0 +1,308 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout('Devices', 'device', ~{::section})}"
+>
+    <section>
+        <!-- Page heading -->
+        <div
+            class="page-heading d-flex justify-content-between align-items-center mb-4"
+        >
+            <div>
+                <h2>Device Management</h2>
+                <p class="text-secondary mb-0">
+                    View and manage connected smart home devices.
+                </p>
+            </div>
+
+            <a th:href="@{/devices/new}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Device
+            </a>
+        </div>
+
+        <!-- Success message -->
+        <div
+            th:if="${successMessage}"
+            class="alert alert-success alert-dismissible fade show"
+        >
+            <i class="bi bi-check-circle me-2"></i>
+            <span th:text="${successMessage}"></span>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Devices</div>
+                        <div class="stat-value" th:text="${totalDevices}">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Online Devices</div>
+                        <div class="stat-value" th:text="${onlineDevices}">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-wifi"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Offline Devices</div>
+                        <div class="stat-value" th:text="${offlineDevices}">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="stat-icon icon-red">
+                        <i class="bi bi-wifi-off"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device table -->
+        <div class="content-card">
+            <div class="card-heading mb-3">
+                <h5>All Devices</h5>
+            </div>
+
+            <!-- Search and filters -->
+            <form th:action="@{/devices}" method="get" class="row g-3 mb-4">
+                <div class="col-lg-4">
+                    <label for="keyword" class="form-label"> Search </label>
+
+                    <input
+                        type="text"
+                        id="keyword"
+                        name="keyword"
+                        class="form-control"
+                        placeholder="Search device name..."
+                        th:value="${keyword}"
+                    />
+                </div>
+
+                <div class="col-lg-3">
+                    <label for="category" class="form-label"> Category </label>
+
+                    <select id="category" name="category" class="form-select">
+                        <option value="">All Categories</option>
+
+                        <option
+                            value="CAMERA"
+                            th:selected="${category == 'CAMERA'}"
+                        >
+                            Smart Camera
+                        </option>
+
+                        <option
+                            value="LOCK"
+                            th:selected="${category == 'LOCK'}"
+                        >
+                            Smart Lock
+                        </option>
+
+                        <option
+                            value="THERMOSTAT"
+                            th:selected="${category == 'THERMOSTAT'}"
+                        >
+                            Thermostat
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <label for="status" class="form-label"> Status </label>
+
+                    <select id="status" name="status" class="form-select">
+                        <option value="">All Statuses</option>
+
+                        <option
+                            value="ONLINE"
+                            th:selected="${status == 'ONLINE'}"
+                        >
+                            Online
+                        </option>
+
+                        <option
+                            value="OFFLINE"
+                            th:selected="${status == 'OFFLINE'}"
+                        >
+                            Offline
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>
+                        Search
+                    </button>
+
+                    <a th:href="@{/devices}" class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+            </form>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Device Name</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Hub</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="device : ${devices}">
+                            <td th:text="${device.did}"></td>
+
+                            <td>
+                                <span
+                                    class="fw-semibold"
+                                    th:text="${device.devname}"
+                                >
+                                </span>
+                            </td>
+
+                            <td>
+                                <span
+                                    class="category-badge"
+                                    th:switch="${device.category}"
+                                >
+                                    <span th:case="'CAMERA'">
+                                        <i class="bi bi-camera-video me-1"></i>
+                                        Camera
+                                    </span>
+
+                                    <span th:case="'LOCK'">
+                                        <i class="bi bi-lock me-1"></i>
+                                        Lock
+                                    </span>
+
+                                    <span th:case="'THERMOSTAT'">
+                                        <i
+                                            class="bi bi-thermometer-half me-1"
+                                        ></i>
+                                        Thermostat
+                                    </span>
+
+                                    <span
+                                        th:case="*"
+                                        th:text="${device.category}"
+                                    >
+                                    </span>
+                                </span>
+                            </td>
+
+                            <td>
+                                <span
+                                    class="device-status"
+                                    th:classappend="${device.status == 'ONLINE'}
+                                      ? 'device-status-online'
+                                      : 'device-status-offline'"
+                                >
+                                    <i class="bi bi-circle-fill"></i>
+
+                                    <span th:text="${device.status}"></span>
+                                </span>
+                            </td>
+
+                            <td>
+                                <div th:text="${device.hubLocation}"></div>
+
+                                <small
+                                    class="text-secondary"
+                                    th:text="${'Hub #' + device.hid}"
+                                >
+                                </small>
+                            </td>
+
+                            <td>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a
+                                        th:href="@{/devices/{did}(did=${device.did})}"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="View details"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a
+                                        th:href="@{/devices/{did}/edit(did=${device.did})}"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        title="Edit device"
+                                    >
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <form
+                                        th:action="@{/devices/{did}/delete(did=${device.did})}"
+                                        method="post"
+                                        class="delete-device-form"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Delete device"
+                                        >
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${devices.isEmpty()}">
+                            <td colspan="6" class="text-center py-5">
+                                <i class="bi bi-inbox fs-2 text-secondary"></i>
+
+                                <p class="text-secondary mt-2 mb-0">
+                                    No devices found.
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div
+                class="text-secondary small mt-3"
+                th:text="${'Showing ' + devices.size()
+                         + ' of ' + totalDevices + ' devices'}"
+            ></div>
+        </div>
+
+        <script th:src="@{/js/device.js}" defer></script>
+    </section>
+</html>

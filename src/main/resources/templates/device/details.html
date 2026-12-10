@@ -1,0 +1,283 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout(
+          'Device Details',
+          'device',
+          ~{::section})}"
+>
+    <section>
+        <!-- Back navigation -->
+        <a th:href="@{/devices}" class="text-decoration-none text-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Devices
+        </a>
+
+        <!-- Success message -->
+        <div
+            th:if="${successMessage}"
+            class="alert alert-success alert-dismissible fade show mt-3"
+        >
+            <i class="bi bi-check-circle me-2"></i>
+
+            <span th:text="${successMessage}"></span>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
+        </div>
+
+        <!-- Device heading -->
+        <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-4"
+        >
+            <div class="d-flex align-items-center gap-3">
+                <div class="device-detail-icon" th:switch="${device.category}">
+                    <i th:case="'CAMERA'" class="bi bi-camera-video"></i>
+
+                    <i th:case="'LOCK'" class="bi bi-lock"></i>
+
+                    <i
+                        th:case="'THERMOSTAT'"
+                        class="bi bi-thermometer-half"
+                    ></i>
+
+                    <i th:case="*" class="bi bi-cpu"></i>
+                </div>
+
+                <div>
+                    <h2 class="mb-1" th:text="${device.devname}"></h2>
+
+                    <p
+                        class="text-secondary mb-2"
+                        th:text="${'Device #' + device.did
+                       + ' · ' + device.category}"
+                    ></p>
+
+                    <span
+                        class="device-status"
+                        th:classappend="${device.status == 'ONLINE'}
+                          ? 'device-status-online'
+                          : 'device-status-offline'"
+                    >
+                        <i class="bi bi-circle-fill"></i>
+
+                        <span th:text="${device.status}"></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+                <a
+                    th:href="@{/devices/{did}/edit(did=${device.did})}"
+                    class="btn btn-primary"
+                >
+                    <i class="bi bi-pencil me-1"></i>
+                    Edit Device
+                </a>
+
+                <form
+                    th:action="@{/devices/{did}/delete(did=${device.did})}"
+                    method="post"
+                    class="delete-device-form"
+                >
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>
+                        Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- General information -->
+            <div class="col-lg-6">
+                <div class="content-card h-100">
+                    <h5 class="mb-3">General Information</h5>
+
+                    <dl class="device-detail-list">
+                        <dt>Device ID</dt>
+                        <dd th:text="${device.did}"></dd>
+
+                        <dt>Device Name</dt>
+                        <dd th:text="${device.devname}"></dd>
+
+                        <dt>Category</dt>
+                        <dd th:text="${device.category}"></dd>
+
+                        <dt>Status</dt>
+                        <dd th:text="${device.status}"></dd>
+
+                        <dt>Hub ID</dt>
+                        <dd th:text="${device.hid}"></dd>
+
+                        <dt>Hub Location</dt>
+                        <dd th:text="${device.hubLocation}"></dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Category-specific information -->
+            <div class="col-lg-6">
+                <div class="content-card h-100" th:switch="${device.category}">
+                    <!-- Smart camera -->
+                    <div th:case="'CAMERA'">
+                        <h5 class="mb-3">
+                            <i class="bi bi-camera-video me-2"></i>
+                            Camera Specifications
+                        </h5>
+
+                        <dl class="device-detail-list">
+                            <dt>Resolution</dt>
+
+                            <dd th:text="${device.resolution}"></dd>
+
+                            <dt>Field of View</dt>
+
+                            <dd
+                                th:text="${device.viewfield != null
+                            ? device.viewfield + '°' : 'Unavailable'}"
+                            ></dd>
+                        </dl>
+                    </div>
+
+                    <!-- Smart lock -->
+                    <div th:case="'LOCK'">
+                        <h5 class="mb-3">
+                            <i class="bi bi-lock me-2"></i>
+                            Lock Specifications
+                        </h5>
+
+                        <dl class="device-detail-list">
+                            <dt>Lock Type</dt>
+
+                            <dd th:text="${device.locktype}"></dd>
+
+                            <dt>Battery Level</dt>
+
+                            <dd
+                                th:text="${device.batterylevel != null
+                            ? device.batterylevel + '%' : 'Unavailable'}"
+                            ></dd>
+                        </dl>
+
+                        <div
+                            th:if="${device.batterylevel != null}"
+                            class="progress"
+                        >
+                            <div
+                                class="progress-bar bg-success"
+                                role="progressbar"
+                                th:style="${'width: '
+                                 + device.batterylevel + '%'}"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <!-- Thermostat -->
+                    <div th:case="'THERMOSTAT'">
+                        <h5 class="mb-3">
+                            <i class="bi bi-thermometer-half me-2"></i>
+                            Thermostat Specifications
+                        </h5>
+
+                        <dl class="device-detail-list">
+                            <dt>Minimum Temperature</dt>
+
+                            <dd th:text="${device.mintemp}"></dd>
+
+                            <dt>Maximum Temperature</dt>
+
+                            <dd th:text="${device.maxtemp}"></dd>
+                        </dl>
+                    </div>
+
+                    <div th:case="*">
+                        <h5>Device Specifications</h5>
+
+                        <p class="text-secondary">
+                            No additional specifications available.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device event history -->
+        <div class="content-card">
+            <!-- Section heading -->
+            <div
+                class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+            >
+                <div>
+                    <h5 class="mb-1">
+                        <i class="bi bi-activity me-2"></i>
+                        Device Events
+                    </h5>
+
+                    <small
+                        class="text-secondary"
+                        th:text="${events.size() + ' recorded events'}"
+                    >
+                    </small>
+                </div>
+
+                <a
+                    th:href="@{/events(did=${device.did})}"
+                    class="btn btn-sm btn-outline-primary"
+                >
+                    View in Events
+
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <!-- Event history table -->
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Event ID</th>
+                            <th>Description</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="event : ${events}">
+                            <td th:text="${event.eid}"></td>
+
+                            <td th:text="${event.description}"></td>
+
+                            <td
+                                class="text-nowrap"
+                                th:text="${#temporals.format(
+                            event.timestamp,
+                            'yyyy-MM-dd HH:mm:ss')}"
+                            ></td>
+                        </tr>
+
+                        <!-- Empty state -->
+                        <tr th:if="${events.isEmpty()}">
+                            <td colspan="3" class="text-center py-5">
+                                <i
+                                    class="bi bi-clock-history fs-2 text-secondary"
+                                ></i>
+
+                                <p class="text-secondary mt-2 mb-0">
+                                    This device has not generated any events.
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script th:src="@{/js/device.js}" defer></script>
+    </section>
+</html>

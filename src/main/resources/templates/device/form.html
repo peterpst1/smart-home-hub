@@ -1,0 +1,392 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout(
+          ${editMode ? 'Edit Device' : 'Add Device'},
+          'device',
+          ~{::section})}"
+>
+    <section>
+        <!-- Page heading -->
+        <div class="page-heading mb-4">
+            <a
+                th:href="@{/devices}"
+                class="text-decoration-none text-secondary"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Devices
+            </a>
+
+            <h2
+                class="mt-3"
+                th:text="${editMode ? 'Edit Device' : 'Add Device'}"
+            ></h2>
+
+            <p
+                class="text-secondary"
+                th:text="${editMode
+               ? 'Update the information of an existing device.'
+               : 'Register a new smart home device.'}"
+            ></p>
+        </div>
+
+        <div class="content-card device-form-card">
+            <form
+                id="deviceForm"
+                th:object="${deviceForm}"
+                th:action="${editMode}
+                  ? @{/devices/{did}/edit(did=${did})}
+                  : @{/devices}"
+                method="post"
+            >
+                <!-- Global validation errors -->
+                <div
+                    th:if="${#fields.hasGlobalErrors()}"
+                    class="alert alert-danger"
+                >
+                    <div
+                        th:each="error : ${#fields.globalErrors()}"
+                        th:text="${error}"
+                    ></div>
+                </div>
+
+                <!-- General information -->
+                <h5 class="mb-3">General Information</h5>
+
+                <div class="row g-3">
+                    <!-- Device name -->
+                    <div class="col-12">
+                        <label for="devname" class="form-label">
+                            Device Name *
+                        </label>
+
+                        <input
+                            type="text"
+                            th:field="*{devname}"
+                            class="form-control"
+                            th:classappend="${#fields.hasErrors('devname')}
+                               ? 'is-invalid' : ''"
+                            maxlength="100"
+                            placeholder="Enter device name"
+                            required
+                        />
+
+                        <div
+                            class="invalid-feedback"
+                            th:errors="*{devname}"
+                        ></div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="col-md-6">
+                        <label for="category" class="form-label">
+                            Category *
+                        </label>
+
+                        <!-- Creation mode -->
+                        <select
+                            th:if="${!editMode}"
+                            th:field="*{category}"
+                            class="form-select"
+                            th:classappend="${#fields.hasErrors('category')}
+                                ? 'is-invalid' : ''"
+                            required
+                        >
+                            <option value="">Select category</option>
+                            <option value="CAMERA">Smart Camera</option>
+                            <option value="LOCK">Smart Lock</option>
+                            <option value="THERMOSTAT">Thermostat</option>
+                        </select>
+
+                        <!-- Editing mode -->
+                        <div th:if="${editMode}">
+                            <input type="hidden" th:field="*{category}" />
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                th:value="*{category}"
+                                readonly
+                            />
+
+                            <small class="text-secondary">
+                                Device category cannot be changed.
+                            </small>
+                        </div>
+
+                        <div
+                            th:if="${#fields.hasErrors('category')}"
+                            class="text-danger small"
+                            th:errors="*{category}"
+                        ></div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-6">
+                        <label for="status" class="form-label">
+                            Status *
+                        </label>
+
+                        <select
+                            th:field="*{status}"
+                            class="form-select"
+                            th:classappend="${#fields.hasErrors('status')}
+                                ? 'is-invalid' : ''"
+                            required
+                        >
+                            <option value="ONLINE">Online</option>
+                            <option value="OFFLINE">Offline</option>
+                        </select>
+
+                        <div
+                            class="invalid-feedback"
+                            th:errors="*{status}"
+                        ></div>
+                    </div>
+
+                    <!-- Hub -->
+                    <div class="col-12">
+                        <label for="hid" class="form-label"> Hub * </label>
+
+                        <select
+                            th:field="*{hid}"
+                            class="form-select"
+                            th:classappend="${#fields.hasErrors('hid')}
+                                ? 'is-invalid' : ''"
+                            required
+                        >
+                            <option value="">Select hub</option>
+
+                            <option
+                                th:each="hub : ${hubs}"
+                                th:value="${hub['hid']}"
+                                th:text="${'Hub #' + hub['hid']
+                                    + ' — ' + hub['location']
+                                    + ' (' + hub['customer_name'] + ')'}"
+                            ></option>
+                        </select>
+
+                        <div class="invalid-feedback" th:errors="*{hid}"></div>
+                    </div>
+                </div>
+
+                <!-- Camera specifications -->
+                <div
+                    class="device-category-section mt-4"
+                    data-category="CAMERA"
+                    hidden
+                >
+                    <hr />
+
+                    <h5 class="mb-3">
+                        <i class="bi bi-camera-video me-2"></i>
+                        Camera Specifications
+                    </h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="resolution" class="form-label">
+                                Resolution *
+                            </label>
+
+                            <input
+                                type="text"
+                                th:field="*{resolution}"
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('resolution')}
+                                   ? 'is-invalid' : ''"
+                                maxlength="30"
+                                placeholder="e.g. 1080p"
+                                data-required="true"
+                                disabled
+                            />
+
+                            <div
+                                class="invalid-feedback"
+                                th:errors="*{resolution}"
+                            ></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="viewfield" class="form-label">
+                                Field of View (degrees) *
+                            </label>
+
+                            <input
+                                type="number"
+                                th:field="*{viewfield}"
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('viewfield')}
+                                   ? 'is-invalid' : ''"
+                                min="0.01"
+                                max="360"
+                                step="0.01"
+                                placeholder="e.g. 120"
+                                data-required="true"
+                                disabled
+                            />
+
+                            <div
+                                class="invalid-feedback"
+                                th:errors="*{viewfield}"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lock specifications -->
+                <div
+                    class="device-category-section mt-4"
+                    data-category="LOCK"
+                    hidden
+                >
+                    <hr />
+
+                    <h5 class="mb-3">
+                        <i class="bi bi-lock me-2"></i>
+                        Lock Specifications
+                    </h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="locktype" class="form-label">
+                                Lock Type *
+                            </label>
+
+                            <input
+                                type="text"
+                                th:field="*{locktype}"
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('locktype')}
+                                   ? 'is-invalid' : ''"
+                                maxlength="50"
+                                placeholder="e.g. Fingerprint"
+                                data-required="true"
+                                disabled
+                            />
+
+                            <div
+                                class="invalid-feedback"
+                                th:errors="*{locktype}"
+                            ></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="batterylevel" class="form-label">
+                                Battery Level (%) *
+                            </label>
+
+                            <input
+                                type="number"
+                                th:field="*{batterylevel}"
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('batterylevel')}
+                                   ? 'is-invalid' : ''"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                placeholder="e.g. 85"
+                                data-required="true"
+                                disabled
+                            />
+
+                            <div
+                                class="invalid-feedback"
+                                th:errors="*{batterylevel}"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thermostat specifications -->
+                <div
+                    class="device-category-section mt-4"
+                    data-category="THERMOSTAT"
+                    hidden
+                >
+                    <hr />
+
+                    <h5 class="mb-3">
+                        <i class="bi bi-thermometer-half me-2"></i>
+                        Thermostat Specifications
+                    </h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="mintemp" class="form-label">
+                                Minimum Temperature *
+                            </label>
+
+                            <input
+                                type="number"
+                                th:field="*{mintemp}"
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('mintemp')}
+                                   ? 'is-invalid' : ''"
+                                min="-9999.99"
+                                max="9999.99"
+                                step="0.01"
+                                placeholder="e.g. 18"
+                                data-required="true"
+                                disabled
+                            />
+
+                            <div
+                                class="invalid-feedback"
+                                th:errors="*{mintemp}"
+                            ></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="maxtemp" class="form-label">
+                                Maximum Temperature *
+                            </label>
+
+                            <input
+                                type="number"
+                                th:field="*{maxtemp}"
+                                class="form-control"
+                                th:classappend="${#fields.hasErrors('maxtemp')}
+                                   ? 'is-invalid' : ''"
+                                min="-9999.99"
+                                max="9999.99"
+                                step="0.01"
+                                placeholder="e.g. 28"
+                                data-required="true"
+                                disabled
+                            />
+
+                            <div
+                                class="invalid-feedback"
+                                th:errors="*{maxtemp}"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form actions -->
+                <hr class="mt-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/devices}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+
+                        <span
+                            th:text="${editMode
+                        ? 'Save Changes'
+                        : 'Create Device'}"
+                        >
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <script th:src="@{/js/device.js}" defer></script>
+    </section>
+</html>
