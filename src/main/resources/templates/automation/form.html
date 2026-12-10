@@ -1,0 +1,202 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout(${editMode ? 'Edit Rule' : 'Add Rule'}, 'automation', ~{::section})}"
+>
+    <section>
+        <!-- PAGE HEADING -->
+
+        <div
+            class="page-heading d-flex justify-content-between align-items-center mb-4"
+        >
+            <div>
+                <h2
+                    th:text="${editMode ? 'Edit Automation Rule' : 'Add Automation Rule'}"
+                ></h2>
+
+                <p
+                    class="text-muted mb-0"
+                    th:text="${editMode
+                   ? 'Update the information of an existing automation rule.'
+                   : 'Create a new automation rule for a customer hub.'}"
+                ></p>
+            </div>
+
+            <a th:href="@{/automation}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Rules
+            </a>
+        </div>
+
+        <!-- RULE FORM -->
+
+        <div class="content-card automation-form-card">
+            <div class="card-heading mb-4">
+                <div>
+                    <h5 class="mb-1">Rule Information</h5>
+
+                    <p class="text-muted mb-0">
+                        Enter the basic information for the automation rule.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                th:action="${editMode}
+                         ? @{/automation/{rid}/edit(rid=${rid})}
+                         : @{/automation}"
+                th:object="${ruleForm}"
+                method="post"
+            >
+                <!-- GLOBAL VALIDATION ERRORS -->
+
+                <div
+                    th:if="${#fields.hasGlobalErrors()}"
+                    class="alert alert-danger"
+                >
+                    <div
+                        th:each="error : ${#fields.globalErrors()}"
+                        th:text="${error}"
+                    ></div>
+                </div>
+
+                <!-- RULE NAME -->
+
+                <div class="mb-4">
+                    <label for="rname" class="form-label">
+                        Rule Name
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        th:field="*{rname}"
+                        class="form-control"
+                        th:classappend="${#fields.hasErrors('rname')} ? 'is-invalid' : ''"
+                        placeholder="Enter rule name"
+                        maxlength="100"
+                        required
+                    />
+
+                    <div class="invalid-feedback" th:errors="*{rname}"></div>
+
+                    <div class="form-text">
+                        Choose a descriptive name for the automation rule.
+                    </div>
+                </div>
+
+                <!-- HUB SELECTION -->
+
+                <div class="mb-4" th:unless="${editMode}">
+                    <label for="hid" class="form-label">
+                        Hub
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        th:field="*{hid}"
+                        class="form-select"
+                        th:classappend="${#fields.hasErrors('hid')} ? 'is-invalid' : ''"
+                        required
+                    >
+                        <option value="">Select a hub</option>
+
+                        <option
+                            th:each="hub : ${hubs}"
+                            th:value="${hub['hid']}"
+                            th:text="${'Hub #' + hub['hid']
+                                + ' - ' + hub['location']
+                                + ' (' + hub['customer_name'] + ')'}"
+                        ></option>
+                    </select>
+
+                    <div class="invalid-feedback" th:errors="*{hid}"></div>
+
+                    <div class="form-text">
+                        Triggers and actions must use devices belonging to the
+                        selected hub.
+                    </div>
+                </div>
+
+                <!-- READ-ONLY HUB -->
+
+                <div class="mb-4" th:if="${editMode}">
+                    <label for="hubDisplay" class="form-label"> Hub </label>
+
+                    <input type="hidden" th:field="*{hid}" />
+
+                    <input
+                        type="text"
+                        id="hubDisplay"
+                        class="form-control"
+                        th:value="${'Hub #' + rule.hid
+                           + ' - ' + rule.hubLocation
+                           + ' (' + rule.customerName + ')'}"
+                        readonly
+                    />
+
+                    <div
+                        class="text-danger small mt-1"
+                        th:if="${#fields.hasErrors('hid')}"
+                        th:errors="*{hid}"
+                    ></div>
+
+                    <div class="form-text">
+                        The hub cannot be changed after the rule is created.
+                    </div>
+                </div>
+
+                <!-- INFORMATION MESSAGE -->
+
+                <div
+                    class="alert alert-info d-flex align-items-start gap-2"
+                    th:unless="${editMode}"
+                >
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+                        After creating the rule, you can add triggers and
+                        actions on the rule details page.
+                    </div>
+                </div>
+
+                <div
+                    class="alert alert-info d-flex align-items-start gap-2"
+                    th:if="${editMode}"
+                >
+                    <i class="bi bi-info-circle"></i>
+
+                    <div>
+                        Updating the rule name will not affect its existing
+                        triggers or actions.
+                    </div>
+                </div>
+
+                <!-- FORM BUTTONS -->
+
+                <div
+                    class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"
+                >
+                    <a
+                        th:href="${editMode}
+                           ? @{/automation/{rid}(rid=${rid})}
+                           : @{/automation}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+
+                        <span
+                            th:text="${editMode ? 'Save Changes' : 'Create Rule'}"
+                        >
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+</html>

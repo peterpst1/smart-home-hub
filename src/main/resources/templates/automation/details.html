@@ -1,0 +1,1062 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout('Rule Details', 'automation', ~{::section})}"
+>
+    <section>
+        <!-- PAGE HEADING -->
+
+        <div
+            class="page-heading d-flex justify-content-between align-items-center mb-4"
+        >
+            <div>
+                <h2 th:text="${rule.rname}">Rule Name</h2>
+
+                <p
+                    class="text-muted mb-0"
+                    th:text="${'Automation Rule #' + rule.rid}"
+                ></p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a th:href="@{/automation}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Rules
+                </a>
+
+                <a
+                    th:href="@{/automation/{rid}/edit(rid=${rule.rid})}"
+                    class="btn btn-primary"
+                >
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Edit Rule
+                </a>
+            </div>
+        </div>
+
+        <!-- ALERT MESSAGES -->
+
+        <div
+            th:if="${successMessage}"
+            class="alert alert-success alert-dismissible fade show"
+            role="alert"
+        >
+            <i class="bi bi-check-circle me-2"></i>
+            <span th:text="${successMessage}"></span>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
+        </div>
+
+        <div
+            th:if="${errorMessage}"
+            class="alert alert-danger alert-dismissible fade show"
+            role="alert"
+        >
+            <i class="bi bi-exclamation-circle me-2"></i>
+            <span th:text="${errorMessage}"></span>
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
+        </div>
+
+        <!-- RULE INFORMATION -->
+
+        <div class="content-card mb-4">
+            <div class="card-heading mb-4">
+                <h5 class="mb-0">Rule Information</h5>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="automation-detail-label">Rule ID</div>
+
+                    <div
+                        class="automation-detail-value"
+                        th:text="${'#' + rule.rid}"
+                    ></div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="automation-detail-label">Rule Name</div>
+
+                    <div
+                        class="automation-detail-value"
+                        th:text="${rule.rname}"
+                    ></div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="automation-detail-label">Customer</div>
+
+                    <div
+                        class="automation-detail-value"
+                        th:text="${rule.customerName}"
+                    ></div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="automation-detail-label">Hub</div>
+
+                    <div
+                        class="automation-detail-value"
+                        th:text="${rule.hubLocation}"
+                    ></div>
+
+                    <small class="text-muted" th:text="${'Hub #' + rule.hid}">
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATISTICS -->
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div
+                        class="d-flex justify-content-between align-items-center w-100"
+                    >
+                        <div>
+                            <div class="stat-label">Associated Triggers</div>
+
+                            <div
+                                class="stat-value"
+                                th:text="${triggers.size()}"
+                            >
+                                0
+                            </div>
+                        </div>
+
+                        <div class="stat-icon icon-orange">
+                            <i class="bi bi-lightning-charge"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div
+                        class="d-flex justify-content-between align-items-center w-100"
+                    >
+                        <div>
+                            <div class="stat-label">Associated Actions</div>
+
+                            <div class="stat-value" th:text="${actions.size()}">
+                                0
+                            </div>
+                        </div>
+
+                        <div class="stat-icon icon-green">
+                            <i class="bi bi-play-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRIGGER MANAGEMENT -->
+
+        <div class="content-card mb-4">
+            <div
+                class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+            >
+                <div>
+                    <h5 class="mb-1">
+                        <i class="bi bi-lightning-charge text-warning me-1"></i>
+                        Triggers
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Conditions that activate this automation rule.
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#associateTriggerModal"
+                        th:disabled="${availableTriggers.isEmpty()}"
+                    >
+                        <i class="bi bi-link-45deg me-1"></i>
+                        Associate Existing
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#createTriggerModal"
+                        th:disabled="${devices.isEmpty()}"
+                    >
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add Trigger
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Condition</th>
+                            <th>Device</th>
+                            <th>Category</th>
+                            <th class="text-center">Used By</th>
+                            <th class="text-end">Manage</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="trigger : ${triggers}">
+                            <td th:text="${'#' + trigger.tid}"></td>
+
+                            <td
+                                class="fw-medium"
+                                th:text="${trigger.triggerCondition}"
+                            ></td>
+
+                            <td>
+                                <a
+                                    th:href="@{/devices/{did}(did=${trigger.did})}"
+                                    class="text-decoration-none"
+                                    th:text="${trigger.devname}"
+                                >
+                                </a>
+                            </td>
+
+                            <td>
+                                <span
+                                    class="category-badge"
+                                    th:text="${trigger.category}"
+                                >
+                                </span>
+                            </td>
+
+                            <td class="text-center">
+                                <span
+                                    th:text="${trigger.ruleCount + (trigger.ruleCount == 1 ? ' rule' : ' rules')}"
+                                >
+                                </span>
+
+                                <span
+                                    th:if="${trigger.ruleCount > 1}"
+                                    class="automation-shared-label"
+                                >
+                                    Shared
+                                </span>
+                            </td>
+
+                            <td class="text-end text-nowrap">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    title="Edit trigger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editTriggerModal"
+                                    th:data-url="@{/automation/{rid}/triggers/{tid}/edit(rid=${rule.rid},tid=${trigger.tid})}"
+                                    th:data-condition="${trigger.triggerCondition}"
+                                    th:data-did="${trigger.did}"
+                                    th:data-rule-count="${trigger.ruleCount}"
+                                >
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+
+                                <form
+                                    th:action="@{/automation/{rid}/triggers/{tid}/disassociate(rid=${rule.rid},tid=${trigger.tid})}"
+                                    method="post"
+                                    class="d-inline disassociate-trigger-form"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-warning"
+                                        title="Remove association"
+                                    >
+                                        <i class="bi bi-link-45deg"></i>
+                                    </button>
+                                </form>
+
+                                <form
+                                    th:action="@{/automation/{rid}/triggers/{tid}/delete(rid=${rule.rid},tid=${trigger.tid})}"
+                                    method="post"
+                                    class="d-inline delete-trigger-form"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Delete trigger"
+                                        th:disabled="${trigger.ruleCount > 1}"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${triggers.isEmpty()}">
+                            <td colspan="6">
+                                <div class="empty-state py-4">
+                                    <i
+                                        class="bi bi-lightning-charge fs-1 text-muted"
+                                    ></i>
+
+                                    <h6 class="mt-3">No triggers associated</h6>
+
+                                    <p class="text-muted mb-0">
+                                        Add a new trigger or associate an
+                                        existing one.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ACTION MANAGEMENT -->
+
+        <div class="content-card mb-4">
+            <div
+                class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+            >
+                <div>
+                    <h5 class="mb-1">
+                        <i class="bi bi-play-circle text-success me-1"></i>
+                        Actions
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Operations executed by this automation rule.
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#associateActionModal"
+                        th:disabled="${availableActions.isEmpty()}"
+                    >
+                        <i class="bi bi-link-45deg me-1"></i>
+                        Associate Existing
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#createActionModal"
+                        th:disabled="${devices.isEmpty()}"
+                    >
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add Action
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Action Type</th>
+                            <th>Device</th>
+                            <th>Category</th>
+                            <th class="text-center">Used By</th>
+                            <th class="text-end">Manage</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="action : ${actions}">
+                            <td th:text="${'#' + action.aid}"></td>
+
+                            <td
+                                class="fw-medium"
+                                th:text="${action.actiontype}"
+                            ></td>
+
+                            <td>
+                                <a
+                                    th:href="@{/devices/{did}(did=${action.did})}"
+                                    class="text-decoration-none"
+                                    th:text="${action.devname}"
+                                >
+                                </a>
+                            </td>
+
+                            <td>
+                                <span
+                                    class="category-badge"
+                                    th:text="${action.category}"
+                                >
+                                </span>
+                            </td>
+
+                            <td class="text-center">
+                                <span
+                                    th:text="${action.ruleCount + (action.ruleCount == 1 ? ' rule' : ' rules')}"
+                                >
+                                </span>
+
+                                <span
+                                    th:if="${action.ruleCount > 1}"
+                                    class="automation-shared-label"
+                                >
+                                    Shared
+                                </span>
+                            </td>
+
+                            <td class="text-end text-nowrap">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    title="Edit action"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editActionModal"
+                                    th:data-url="@{/automation/{rid}/actions/{aid}/edit(rid=${rule.rid},aid=${action.aid})}"
+                                    th:data-actiontype="${action.actiontype}"
+                                    th:data-did="${action.did}"
+                                    th:data-rule-count="${action.ruleCount}"
+                                >
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+
+                                <form
+                                    th:action="@{/automation/{rid}/actions/{aid}/disassociate(rid=${rule.rid},aid=${action.aid})}"
+                                    method="post"
+                                    class="d-inline disassociate-action-form"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-warning"
+                                        title="Remove association"
+                                    >
+                                        <i class="bi bi-link-45deg"></i>
+                                    </button>
+                                </form>
+
+                                <form
+                                    th:action="@{/automation/{rid}/actions/{aid}/delete(rid=${rule.rid},aid=${action.aid})}"
+                                    method="post"
+                                    class="d-inline delete-action-form"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Delete action"
+                                        th:disabled="${action.ruleCount > 1}"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${actions.isEmpty()}">
+                            <td colspan="6">
+                                <div class="empty-state py-4">
+                                    <i
+                                        class="bi bi-play-circle fs-1 text-muted"
+                                    ></i>
+
+                                    <h6 class="mt-3">No actions associated</h6>
+
+                                    <p class="text-muted mb-0">
+                                        Add a new action or associate an
+                                        existing one.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- NO DEVICES WARNING -->
+
+        <div th:if="${devices.isEmpty()}" class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            This hub does not contain any devices. Add a device to the hub
+            before creating triggers or actions.
+        </div>
+
+        <!-- DELETE RULE -->
+
+        <div class="content-card">
+            <div
+                class="d-flex justify-content-between align-items-center flex-wrap gap-3"
+            >
+                <div>
+                    <h5 class="text-danger mb-1">Delete Rule</h5>
+
+                    <p class="text-muted mb-0">
+                        Permanently delete this rule and remove its
+                        associations.
+                    </p>
+                </div>
+
+                <form
+                    th:action="@{/automation/{rid}/delete(rid=${rule.rid})}"
+                    method="post"
+                    class="delete-rule-form"
+                >
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>
+                        Delete Rule
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- CREATE TRIGGER MODAL -->
+
+        <div
+            class="modal fade"
+            id="createTriggerModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form
+                        th:action="@{/automation/{rid}/triggers(rid=${rule.rid})}"
+                        th:object="${triggerForm}"
+                        method="post"
+                    >
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add Trigger</h5>
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                            ></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label
+                                    for="createTriggerCondition"
+                                    class="form-label"
+                                >
+                                    Trigger Condition
+                                </label>
+
+                                <textarea
+                                    th:field="*{triggerCondition}"
+                                    id="createTriggerCondition"
+                                    class="form-control"
+                                    rows="3"
+                                    maxlength="255"
+                                    placeholder="Enter trigger condition"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label
+                                    for="createTriggerDevice"
+                                    class="form-label"
+                                >
+                                    Device
+                                </label>
+
+                                <select
+                                    th:field="*{did}"
+                                    id="createTriggerDevice"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select a device</option>
+
+                                    <option
+                                        th:each="device : ${devices}"
+                                        th:value="${device['did']}"
+                                        th:text="${'#' + device['did']
+                                            + ' - ' + device['devname']
+                                            + ' (' + device['category'] + ')'}"
+                                    ></option>
+                                </select>
+                            </div>
+
+                            <div class="form-text">
+                                Only devices belonging to this rule's hub are
+                                available.
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Add Trigger
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- EDIT TRIGGER MODAL -->
+
+        <div
+            class="modal fade"
+            id="editTriggerModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form id="editTriggerForm" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit Trigger</h5>
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                            ></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div
+                                id="sharedTriggerWarning"
+                                class="alert alert-warning"
+                                hidden
+                            >
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+
+                                This trigger is shared by multiple rules.
+                                Changes will affect every associated rule.
+                            </div>
+
+                            <div class="mb-3">
+                                <label
+                                    for="editTriggerCondition"
+                                    class="form-label"
+                                >
+                                    Trigger Condition
+                                </label>
+
+                                <textarea
+                                    id="editTriggerCondition"
+                                    name="triggerCondition"
+                                    class="form-control"
+                                    rows="3"
+                                    maxlength="255"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label
+                                    for="editTriggerDevice"
+                                    class="form-label"
+                                >
+                                    Device
+                                </label>
+
+                                <select
+                                    id="editTriggerDevice"
+                                    name="did"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select a device</option>
+
+                                    <option
+                                        th:each="device : ${devices}"
+                                        th:value="${device['did']}"
+                                        th:text="${'#' + device['did']
+                                            + ' - ' + device['devname']
+                                            + ' (' + device['category'] + ')'}"
+                                    ></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASSOCIATE TRIGGER MODAL -->
+
+        <div
+            class="modal fade"
+            id="associateTriggerModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form
+                        th:action="@{/automation/{rid}/triggers/associate(rid=${rule.rid})}"
+                        method="post"
+                    >
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                Associate Existing Trigger
+                            </h5>
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                            ></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label
+                                    for="associateTriggerId"
+                                    class="form-label"
+                                >
+                                    Existing Trigger
+                                </label>
+
+                                <select
+                                    id="associateTriggerId"
+                                    name="tid"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select a trigger</option>
+
+                                    <option
+                                        th:each="trigger : ${availableTriggers}"
+                                        th:value="${trigger.tid}"
+                                        th:text="${'#' + trigger.tid
+                                            + ' - ' + trigger.triggerCondition
+                                            + ' (' + trigger.devname + ')'}"
+                                    ></option>
+                                </select>
+                            </div>
+
+                            <div class="form-text">
+                                The existing trigger will be reused without
+                                creating a duplicate trigger record.
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Associate Trigger
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- CREATE ACTION MODAL -->
+
+        <div
+            class="modal fade"
+            id="createActionModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form
+                        th:action="@{/automation/{rid}/actions(rid=${rule.rid})}"
+                        th:object="${actionForm}"
+                        method="post"
+                    >
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add Action</h5>
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                            ></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label
+                                    for="createActionType"
+                                    class="form-label"
+                                >
+                                    Action Type
+                                </label>
+
+                                <input
+                                    type="text"
+                                    th:field="*{actiontype}"
+                                    id="createActionType"
+                                    class="form-control"
+                                    maxlength="100"
+                                    placeholder="Enter action type"
+                                    required
+                                />
+                            </div>
+
+                            <div class="mb-3">
+                                <label
+                                    for="createActionDevice"
+                                    class="form-label"
+                                >
+                                    Device
+                                </label>
+
+                                <select
+                                    th:field="*{did}"
+                                    id="createActionDevice"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select a device</option>
+
+                                    <option
+                                        th:each="device : ${devices}"
+                                        th:value="${device['did']}"
+                                        th:text="${'#' + device['did']
+                                            + ' - ' + device['devname']
+                                            + ' (' + device['category'] + ')'}"
+                                    ></option>
+                                </select>
+                            </div>
+
+                            <div class="form-text">
+                                Only devices belonging to this rule's hub are
+                                available.
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Add Action
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- EDIT ACTION MODAL -->
+
+        <div
+            class="modal fade"
+            id="editActionModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form id="editActionForm" method="post">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit Action</h5>
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                            ></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div
+                                id="sharedActionWarning"
+                                class="alert alert-warning"
+                                hidden
+                            >
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+
+                                This action is shared by multiple rules. Changes
+                                will affect every associated rule.
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editActionType" class="form-label">
+                                    Action Type
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="editActionType"
+                                    name="actiontype"
+                                    class="form-control"
+                                    maxlength="100"
+                                    required
+                                />
+                            </div>
+
+                            <div class="mb-3">
+                                <label
+                                    for="editActionDevice"
+                                    class="form-label"
+                                >
+                                    Device
+                                </label>
+
+                                <select
+                                    id="editActionDevice"
+                                    name="did"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select a device</option>
+
+                                    <option
+                                        th:each="device : ${devices}"
+                                        th:value="${device['did']}"
+                                        th:text="${'#' + device['did']
+                                            + ' - ' + device['devname']
+                                            + ' (' + device['category'] + ')'}"
+                                    ></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASSOCIATE ACTION MODAL -->
+
+        <div
+            class="modal fade"
+            id="associateActionModal"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form
+                        th:action="@{/automation/{rid}/actions/associate(rid=${rule.rid})}"
+                        method="post"
+                    >
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                Associate Existing Action
+                            </h5>
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                            ></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label
+                                    for="associateActionId"
+                                    class="form-label"
+                                >
+                                    Existing Action
+                                </label>
+
+                                <select
+                                    id="associateActionId"
+                                    name="aid"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">Select an action</option>
+
+                                    <option
+                                        th:each="action : ${availableActions}"
+                                        th:value="${action.aid}"
+                                        th:text="${'#' + action.aid
+                                            + ' - ' + action.actiontype
+                                            + ' (' + action.devname + ')'}"
+                                    ></option>
+                                </select>
+                            </div>
+
+                            <div class="form-text">
+                                The existing action will be reused without
+                                creating a duplicate action record.
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Associate Action
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script th:src="@{/js/automation.js}"></script>
+    </section>
+</html>
