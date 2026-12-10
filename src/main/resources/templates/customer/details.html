@@ -1,0 +1,465 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout(
+          'Customer Details',
+          'customer',
+          ~{::section})}"
+>
+    <body>
+        <section>
+            <!-- PAGE HEADING -->
+
+            <div
+                class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+            >
+                <div>
+                    <h2 class="mb-1" th:text="${customer.name}">
+                        Customer Name
+                    </h2>
+
+                    <p
+                        class="text-secondary mb-0"
+                        th:text="${'Customer #' + customer.cid}"
+                    >
+                        Customer #1
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a
+                        th:href="@{/customers}"
+                        class="btn btn-outline-secondary"
+                    >
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to Customers
+                    </a>
+
+                    <a
+                        th:href="@{/customers/{cid}/edit(cid=${customer.cid})}"
+                        class="btn btn-primary"
+                    >
+                        <i class="bi bi-pencil me-1"></i>
+                        Edit Customer
+                    </a>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+
+            <div
+                th:if="${successMessage}"
+                class="alert alert-success alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="bi bi-check-circle me-2"></i>
+
+                <span th:text="${successMessage}"></span>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+
+            <div
+                th:if="${errorMessage}"
+                class="alert alert-danger alert-dismissible fade show"
+                role="alert"
+            >
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                <span th:text="${errorMessage}"></span>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+            </div>
+
+            <!-- CUSTOMER STATISTICS -->
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card h-100">
+                        <div
+                            class="d-flex justify-content-between align-items-center w-100"
+                        >
+                            <div>
+                                <div class="stat-label">Customer Status</div>
+
+                                <div
+                                    class="stat-value customer-status-value"
+                                    th:classappend="${customer.status == 'ACTIVE'}
+                                 ? 'text-success'
+                                 : 'text-secondary'"
+                                    th:text="${customer.status == 'ACTIVE'}
+                                 ? 'Active'
+                                 : 'Inactive'"
+                                >
+                                    Active
+                                </div>
+                            </div>
+
+                            <div
+                                class="stat-icon"
+                                th:classappend="${customer.status == 'ACTIVE'}
+                             ? 'icon-green'
+                             : 'icon-orange'"
+                            >
+                                <i
+                                    class="bi"
+                                    th:classappend="${customer.status == 'ACTIVE'}
+                               ? 'bi-person-check'
+                               : 'bi-person-dash'"
+                                >
+                                </i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stat-card h-100">
+                        <div
+                            class="d-flex justify-content-between align-items-center w-100"
+                        >
+                            <div>
+                                <div class="stat-label">Owned Hubs</div>
+
+                                <div
+                                    class="stat-value"
+                                    th:text="${customer.hubCount}"
+                                >
+                                    0
+                                </div>
+                            </div>
+
+                            <div class="stat-icon icon-blue">
+                                <i class="bi bi-house-door"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stat-card h-100">
+                        <div
+                            class="d-flex justify-content-between align-items-center w-100"
+                        >
+                            <div>
+                                <div class="stat-label">Monthly Cost</div>
+
+                                <div
+                                    class="stat-value"
+                                    th:text="${'$' + #numbers.formatDecimal(
+                                 customer.monthlyCost, 1, 2)}"
+                                >
+                                    $0.00
+                                </div>
+                            </div>
+
+                            <div class="stat-icon icon-purple">
+                                <i class="bi bi-currency-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMER INFORMATION -->
+
+            <div class="content-card mb-4">
+                <div class="card-heading mb-4">
+                    <h5 class="mb-0">Customer Information</h5>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="customer-detail-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="mb-1" th:text="${customer.name}">
+                            Customer Name
+                        </h5>
+
+                        <span
+                            class="customer-status"
+                            th:classappend="${customer.status == 'ACTIVE'}
+                          ? 'customer-status-active'
+                          : 'customer-status-inactive'"
+                        >
+                            <span class="customer-status-dot"></span>
+
+                            <span
+                                th:text="${customer.status == 'ACTIVE'}
+                        ? 'Active'
+                        : 'Inactive'"
+                            >
+                                Active
+                            </span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="customer-detail-label">Customer ID</div>
+
+                        <div
+                            class="customer-detail-value"
+                            th:text="${'#' + customer.cid}"
+                        >
+                            #1
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="customer-detail-label">Full Name</div>
+
+                        <div
+                            class="customer-detail-value"
+                            th:text="${customer.name}"
+                        >
+                            Customer Name
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="customer-detail-label">Email Address</div>
+
+                        <div
+                            class="customer-detail-value"
+                            th:text="${customer.email}"
+                        >
+                            customer@example.com
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="customer-detail-label">Address</div>
+
+                        <div
+                            class="customer-detail-value"
+                            th:text="${customer.address}"
+                        >
+                            Customer Address
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OWNED HUBS AND SUBSCRIPTIONS -->
+
+            <div class="content-card mb-4">
+                <div
+                    class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+                >
+                    <div>
+                        <h5 class="mb-1">Owned Hubs and Subscriptions</h5>
+
+                        <p class="text-secondary small mb-0">
+                            View the customer's registered hubs and assigned
+                            plans.
+                        </p>
+                    </div>
+
+                    <a
+                        th:href="@{/subscriptions(cid=${customer.cid})}"
+                        class="btn btn-outline-primary btn-sm"
+                    >
+                        <i class="bi bi-credit-card me-1"></i>
+                        Manage Subscriptions
+                    </a>
+                </div>
+
+                <!-- HUB TABLE -->
+
+                <div th:unless="${hubs.isEmpty()}" class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Hub ID</th>
+                                <th>Location</th>
+                                <th>Registration Date</th>
+                                <th>Subscription Plan</th>
+                                <th>Devices</th>
+                                <th>Rules</th>
+                                <th class="text-end">Monthly Cost</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="hub : ${hubs}">
+                                <td
+                                    class="text-secondary"
+                                    th:text="${'#' + hub.hid}"
+                                >
+                                    #1
+                                </td>
+
+                                <td>
+                                    <div
+                                        class="d-flex align-items-center gap-2"
+                                    >
+                                        <div class="customer-hub-icon">
+                                            <i class="bi bi-house-door"></i>
+                                        </div>
+
+                                        <span
+                                            class="fw-medium"
+                                            th:text="${hub.location}"
+                                        >
+                                            Main home
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td
+                                    class="text-nowrap"
+                                    th:text="${#temporals.format(
+                            hub.date, 'yyyy-MM-dd')}"
+                                >
+                                    2026-01-01
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="subscription-plan-badge"
+                                        th:text="${hub.planName}"
+                                    >
+                                        Standard
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="customer-hub-count">
+                                        <i class="bi bi-cpu"></i>
+
+                                        <span th:text="${hub.deviceCount}">
+                                            0
+                                        </span>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="customer-rule-count">
+                                        <i class="bi bi-diagram-3"></i>
+
+                                        <span th:text="${hub.ruleCount}">
+                                            0
+                                        </span>
+                                    </span>
+                                </td>
+
+                                <td
+                                    class="text-end fw-semibold text-nowrap"
+                                    th:text="${'$' + #numbers.formatDecimal(
+                            hub.planCost, 1, 2)}"
+                                >
+                                    $0.00
+                                </td>
+                            </tr>
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="customer-total-row">
+                                <td colspan="6" class="text-end fw-semibold">
+                                    Total Monthly Cost
+                                </td>
+
+                                <td
+                                    class="text-end fw-bold text-nowrap"
+                                    th:text="${'$' + #numbers.formatDecimal(
+                            customer.monthlyCost, 1, 2)}"
+                                >
+                                    $0.00
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- EMPTY HUB STATE -->
+
+                <div th:if="${hubs.isEmpty()}" class="empty-state">
+                    <i class="bi bi-house-door"></i>
+
+                    <h5>No registered hubs</h5>
+
+                    <p class="text-secondary">
+                        This customer does not currently own any hubs or have
+                        any assigned subscription plans.
+                    </p>
+
+                    <a
+                        th:href="@{/subscriptions(cid=${customer.cid})}"
+                        class="btn btn-primary btn-sm"
+                    >
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Register First Hub
+                    </a>
+                </div>
+
+                <!-- HUB TABLE FOOTER -->
+
+                <div th:unless="${hubs.isEmpty()}" class="border-top pt-3 mt-3">
+                    <span
+                        class="text-secondary small"
+                        th:text="${hubs.size() + ' registered hubs'}"
+                    >
+                        0 registered hubs
+                    </span>
+                </div>
+            </div>
+
+            <!-- CUSTOMER DELETION -->
+
+            <div class="content-card">
+                <div
+                    class="d-flex justify-content-between align-items-center flex-wrap gap-3"
+                >
+                    <div>
+                        <h5 class="mb-1">Delete Customer</h5>
+
+                        <p
+                            th:if="${customer.hubCount > 0}"
+                            class="text-secondary small mb-0"
+                        >
+                            This customer cannot be deleted because they
+                            currently own one or more hubs.
+                        </p>
+
+                        <p
+                            th:unless="${customer.hubCount > 0}"
+                            class="text-secondary small mb-0"
+                        >
+                            Permanently remove this customer from the system.
+                        </p>
+                    </div>
+
+                    <form
+                        th:action="@{/customers/{cid}/delete(cid=${customer.cid})}"
+                        method="post"
+                        class="delete-customer-form"
+                    >
+                        <button
+                            type="submit"
+                            class="btn btn-outline-danger"
+                            th:disabled="${customer.hubCount > 0}"
+                        >
+                            <i class="bi bi-trash me-1"></i>
+                            Delete Customer
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <script th:src="@{/js/customer.js}"></script>
+        </section>
+    </body>
+</html>

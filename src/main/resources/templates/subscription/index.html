@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(
+          'Subscriptions', 'subscription', ~{::section})}">
+
+<body>
+
+<section>
+
+    <!-- PAGE HEADING -->
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="mb-1">Subscription Management</h2>
+            <p class="text-secondary mb-0">
+                Manage hub subscriptions and assigned plans.
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#registerHubModal"
+                th:disabled="${customers.isEmpty() or plans.isEmpty()}">
+
+            <i class="bi bi-plus-lg me-1"></i>
+            Register Hub
+
+        </button>
+
+    </div>
+
+    <!-- NOTIFICATIONS -->
+
+    <div th:if="${successMessage}"
+         class="alert alert-success alert-dismissible fade show"
+         role="alert">
+
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="alert alert-danger alert-dismissible fade show"
+         role="alert">
+
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+
+    </div>
+
+    <!-- SUBSCRIPTION STATISTICS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card h-100">
+
+                <div class="d-flex justify-content-between align-items-center w-100">
+
+                    <div>
+                        <div class="stat-label">
+                            Total Subscriptions
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${stats['totalSubscriptions']}">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-credit-card"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card h-100">
+
+                <div class="d-flex justify-content-between align-items-center w-100">
+
+                    <div>
+                        <div class="stat-label">
+                            Subscribed Customers
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${stats['subscribedCustomers']}">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card h-100">
+
+                <div class="d-flex justify-content-between align-items-center w-100">
+
+                    <div>
+                        <div class="stat-label">
+                            Available Plans
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${stats['totalPlans']}">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-layers"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="stat-card h-100">
+
+                <div class="d-flex justify-content-between align-items-center w-100">
+
+                    <div>
+                        <div class="stat-label">
+                            Monthly Revenue
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${'$' + #numbers.formatDecimal(
+                                 stats['monthlyRevenue'], 1, 2)}">
+                            $0.00
+                        </div>
+                    </div>
+
+                    <div class="stat-icon icon-orange">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AVAILABLE SUBSCRIPTION PLANS -->
+
+    <div class="content-card mb-4">
+
+        <div class="card-heading mb-4">
+
+            <div>
+                <h5 class="mb-1">Available Subscription Plans</h5>
+
+                <p class="text-secondary small mb-0">
+                    View available plans and their monthly subscription costs.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-xl-3 col-md-6"
+                 th:each="plan : ${plans}">
+
+                <div class="subscription-plan-card h-100">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h6 class="mb-0"
+                            th:text="${plan.pname}">
+                            Standard
+                        </h6>
+
+                        <div class="subscription-plan-icon">
+                            <i class="bi bi-credit-card"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="subscription-plan-price"
+                         th:text="${'$' + #numbers.formatDecimal(
+                             plan.cost, 1, 2)}">
+                        $0.00
+                    </div>
+
+                    <div class="text-secondary small">
+                        per month
+                    </div>
+
+                    <div class="border-top mt-3 pt-3">
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <i class="bi bi-house-door text-primary"></i>
+
+                            <span class="text-secondary small"
+                                  th:text="${plan.hubCount + ' subscribed hubs'}">
+                                0 subscribed hubs
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div th:if="${plans.isEmpty()}"
+             class="empty-state">
+
+            <i class="bi bi-credit-card"></i>
+
+            <h5>No subscription plans available</h5>
+
+        </div>
+
+    </div>
+
+    <!-- HUB SUBSCRIPTIONS -->
+
+    <div class="content-card">
+
+        <div class="card-heading mb-4">
+
+            <div>
+                <h5 class="mb-1">Hub Subscriptions</h5>
+
+                <p class="text-secondary small mb-0">
+                    Manage registered hubs and their assigned subscription plans.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- SUBSCRIPTION FILTERS -->
+
+        <form th:action="@{/subscriptions}"
+              method="get"
+              class="row g-3 align-items-end mb-4">
+
+            <div class="col-lg-5 col-md-5">
+
+                <label for="filterCustomer"
+                       class="form-label">
+                    Customer
+                </label>
+
+                <select id="filterCustomer"
+                        name="cid"
+                        class="form-select">
+
+                    <option value="">All Customers</option>
+
+                    <option th:each="customer : ${customers}"
+                            th:value="${customer.cid}"
+                            th:text="${customer.name}"
+                            th:selected="${cid != null and cid == customer.cid}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-4 col-md-4">
+
+                <label for="filterPlan"
+                       class="form-label">
+                    Subscription Plan
+                </label>
+
+                <select id="filterPlan"
+                        name="pid"
+                        class="form-select">
+
+                    <option value="">All Plans</option>
+
+                    <option th:each="plan : ${plans}"
+                            th:value="${plan.pid}"
+                            th:text="${plan.pname}"
+                            th:selected="${pid != null and pid == plan.pid}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-3 col-md-3">
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary flex-grow-1">
+
+                        <i class="bi bi-funnel me-1"></i>
+                        Apply
+
+                    </button>
+
+                    <a th:href="@{/subscriptions}"
+                       class="btn btn-outline-secondary">
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+        <!-- SUBSCRIPTION TABLE -->
+
+        <div th:unless="${hubs.isEmpty()}"
+             class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+
+                <tr>
+                    <th>Hub ID</th>
+                    <th>Customer</th>
+                    <th>Location</th>
+                    <th>Registration Date</th>
+                    <th>Plan</th>
+                    <th>Monthly Cost</th>
+                    <th>Devices</th>
+                    <th>Rules</th>
+                    <th class="text-end">Manage</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="hub : ${hubs}">
+
+                    <td class="text-secondary"
+                        th:text="${'#' + hub.hid}">
+                        #1
+                    </td>
+
+                    <td>
+
+                        <a th:href="@{/customers/{cid}(cid=${hub.cid})}"
+                           class="customer-name text-decoration-none"
+                           th:text="${hub.customerName}">
+                            Customer Name
+                        </a>
+
+                    </td>
+
+                    <td>
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <div class="customer-hub-icon">
+                                <i class="bi bi-house-door"></i>
+                            </div>
+
+                            <span th:text="${hub.location}">
+                                Main home
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                    <td class="text-nowrap"
+                        th:text="${#temporals.format(
+                            hub.date, 'yyyy-MM-dd')}">
+                        2026-01-01
+                    </td>
+
+                    <td>
+
+                        <span class="subscription-plan-badge"
+                              th:text="${hub.planName}">
+                            Standard
+                        </span>
+
+                    </td>
+
+                    <td class="fw-semibold text-nowrap"
+                        th:text="${'$' + #numbers.formatDecimal(
+                            hub.planCost, 1, 2)}">
+                        $0.00
+                    </td>
+
+                    <td>
+
+                        <span class="customer-hub-count">
+
+                            <i class="bi bi-cpu"></i>
+
+                            <span th:text="${hub.deviceCount}">
+                                0
+                            </span>
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span class="customer-rule-count">
+
+                            <i class="bi bi-diagram-3"></i>
+
+                            <span th:text="${hub.ruleCount}">
+                                0
+                            </span>
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#changePlanModal"
+                                    th:data-url="@{/subscriptions/{hid}/edit(hid=${hub.hid})}"
+                                    th:data-hid="${hub.hid}"
+                                    th:data-location="${hub.location}"
+                                    th:data-customer="${hub.customerName}"
+                                    th:data-pid="${hub.pid}"
+                                    title="Change Subscription Plan">
+
+                                <i class="bi bi-pencil"></i>
+
+                            </button>
+
+                            <form th:action="@{/subscriptions/{hid}/delete(hid=${hub.hid})}"
+                                  method="post"
+                                  class="delete-hub-form">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        th:disabled="${hub.deviceCount > 0
+                                            or hub.ruleCount > 0}"
+                                        th:title="${hub.deviceCount > 0
+                                            or hub.ruleCount > 0}
+                                            ? 'Cannot delete a hub containing devices or rules'
+                                            : 'Delete Hub and Subscription'">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- EMPTY STATE -->
+
+        <div th:if="${hubs.isEmpty()}"
+             class="empty-state">
+
+            <i class="bi bi-credit-card"></i>
+
+            <h5>No subscriptions found</h5>
+
+            <p class="text-secondary">
+                No hub subscriptions match your current filters.
+            </p>
+
+            <button type="button"
+                    class="btn btn-primary btn-sm"
+                    data-bs-toggle="modal"
+                    data-bs-target="#registerHubModal"
+                    th:disabled="${customers.isEmpty() or plans.isEmpty()}">
+
+                <i class="bi bi-plus-lg me-1"></i>
+                Register Hub
+
+            </button>
+
+        </div>
+
+        <!-- TABLE FOOTER -->
+
+        <div class="d-flex justify-content-between align-items-center
+                    flex-wrap gap-2 border-top pt-3 mt-3">
+
+            <span class="text-secondary small"
+                  th:text="${'Showing ' + hubs.size()
+                      + ' of ' + stats['totalSubscriptions']
+                      + ' subscriptions'}">
+                Showing 0 of 0 subscriptions
+            </span>
+
+            <span class="text-secondary small">
+
+                <i class="bi bi-info-circle me-1"></i>
+
+                Each hub has one assigned subscription plan.
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- REGISTER HUB MODAL -->
+
+    <div class="modal fade"
+         id="registerHubModal"
+         tabindex="-1"
+         aria-labelledby="registerHubModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form th:action="@{/subscriptions}"
+                      th:object="${hubForm}"
+                      method="post">
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title"
+                            id="registerHubModalLabel">
+                            Register Hub
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+
+                            <label for="registerCustomer"
+                                   class="form-label">
+
+                                Customer
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select id="registerCustomer"
+                                    th:field="*{cid}"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select a customer
+                                </option>
+
+                                <option th:each="customer : ${customers}"
+                                        th:value="${customer.cid}"
+                                        th:text="${customer.name
+                                            + ' (#' + customer.cid + ')'}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="location"
+                                   class="form-label">
+
+                                Hub Location
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="text"
+                                   id="location"
+                                   th:field="*{location}"
+                                   class="form-control"
+                                   placeholder="e.g. Main home"
+                                   maxlength="255"
+                                   required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="date"
+                                   class="form-label">
+
+                                Registration Date
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input type="date"
+                                   id="date"
+                                   th:field="*{date}"
+                                   th:max="${#temporals.format(
+                                       #temporals.createToday(), 'yyyy-MM-dd')}"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="registerPlan"
+                                   class="form-label">
+
+                                Subscription Plan
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select id="registerPlan"
+                                    th:field="*{pid}"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select a subscription plan
+                                </option>
+
+                                <option th:each="plan : ${plans}"
+                                        th:value="${plan.pid}"
+                                        th:text="${plan.pname + ' - $'
+                                            + #numbers.formatDecimal(
+                                                plan.cost, 1, 2)
+                                            + '/month'}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="alert alert-info small mb-0">
+
+                            <i class="bi bi-info-circle me-1"></i>
+
+                            Registering a hub automatically assigns
+                            its subscription plan and activates
+                            the customer if they were previously inactive.
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-check-lg me-1"></i>
+                            Register Hub
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CHANGE SUBSCRIPTION PLAN MODAL -->
+
+    <div class="modal fade"
+         id="changePlanModal"
+         tabindex="-1"
+         aria-labelledby="changePlanModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form id="changePlanForm"
+                      method="post">
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title"
+                            id="changePlanModalLabel">
+                            Change Subscription Plan
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+
+                            <label for="changeHubId"
+                                   class="form-label">
+                                Hub ID
+                            </label>
+
+                            <input type="text"
+                                   id="changeHubId"
+                                   class="form-control"
+                                   disabled>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="changeCustomer"
+                                   class="form-label">
+                                Customer
+                            </label>
+
+                            <input type="text"
+                                   id="changeCustomer"
+                                   class="form-control"
+                                   disabled>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="changeLocation"
+                                   class="form-label">
+                                Hub Location
+                            </label>
+
+                            <input type="text"
+                                   id="changeLocation"
+                                   class="form-control"
+                                   disabled>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="changePlan"
+                                   class="form-label">
+
+                                Subscription Plan
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select id="changePlan"
+                                    name="pid"
+                                    class="form-select"
+                                    required>
+
+                                <option th:each="plan : ${plans}"
+                                        th:value="${plan.pid}"
+                                        th:text="${plan.pname + ' - $'
+                                            + #numbers.formatDecimal(
+                                                plan.cost, 1, 2)
+                                            + '/month'}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="alert alert-info small mb-0">
+
+                            <i class="bi bi-info-circle me-1"></i>
+
+                            Changing the subscription plan does not
+                            affect the hub's devices or automation rules.
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-check-lg me-1"></i>
+                            Save Changes
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script th:src="@{/js/customer.js}"></script>
+
+</section>
+
+</body>
+
+</html>

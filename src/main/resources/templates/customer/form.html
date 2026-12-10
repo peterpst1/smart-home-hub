@@ -1,0 +1,286 @@
+<!doctype html>
+<html
+    lang="en"
+    xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{fragments/layout :: layout(
+          ${editMode ? 'Edit Customer' : 'Add Customer'},
+          'customer',
+          ~{::section})}"
+>
+    <body>
+        <section>
+            <!-- PAGE HEADING -->
+
+            <div
+                class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+            >
+                <div>
+                    <h2
+                        class="mb-1"
+                        th:text="${editMode ? 'Edit Customer' : 'Add Customer'}"
+                    >
+                        Add Customer
+                    </h2>
+
+                    <p
+                        class="text-secondary mb-0"
+                        th:text="${editMode
+                   ? 'Update the customer information.'
+                   : 'Register a new customer in the system.'}"
+                    ></p>
+                </div>
+
+                <a th:href="@{/customers}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Customers
+                </a>
+            </div>
+
+            <!-- CUSTOMER FORM -->
+
+            <div class="content-card customer-form-card">
+                <div class="card-heading mb-4">
+                    <div>
+                        <h5 class="mb-1">Customer Information</h5>
+
+                        <p class="text-secondary small mb-0">
+                            Enter the customer's personal and contact
+                            information.
+                        </p>
+                    </div>
+                </div>
+
+                <form
+                    th:action="${editMode}
+                  ? @{/customers/{cid}/edit(cid=${cid})}
+                  : @{/customers}"
+                    th:object="${customerForm}"
+                    method="post"
+                >
+                    <!-- GLOBAL VALIDATION ERRORS -->
+
+                    <div
+                        th:if="${#fields.hasGlobalErrors()}"
+                        class="alert alert-danger"
+                        role="alert"
+                    >
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-exclamation-circle"></i>
+
+                            <div>
+                                <div
+                                    th:each="error : ${#fields.globalErrors()}"
+                                    th:text="${error}"
+                                >
+                                    Validation error
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CUSTOMER NAME -->
+
+                    <div class="mb-4">
+                        <label for="name" class="form-label">
+                            Customer Name
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            th:field="*{name}"
+                            th:errorclass="is-invalid"
+                            class="form-control"
+                            placeholder="Enter full name"
+                            maxlength="100"
+                            required
+                        />
+
+                        <div
+                            class="invalid-feedback"
+                            th:if="${#fields.hasErrors('name')}"
+                            th:errors="*{name}"
+                        ></div>
+                    </div>
+
+                    <!-- EMAIL ADDRESS -->
+
+                    <div class="mb-4">
+                        <label for="email" class="form-label">
+                            Email Address
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            th:field="*{email}"
+                            th:errorclass="is-invalid"
+                            class="form-control"
+                            placeholder="customer@example.com"
+                            maxlength="255"
+                            required
+                        />
+
+                        <div
+                            class="invalid-feedback"
+                            th:if="${#fields.hasErrors('email')}"
+                            th:errors="*{email}"
+                        ></div>
+
+                        <div class="form-text">
+                            Each customer must have a unique email address.
+                        </div>
+                    </div>
+
+                    <!-- CUSTOMER ADDRESS -->
+
+                    <div class="mb-4">
+                        <label for="address" class="form-label">
+                            Address
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <textarea
+                            id="address"
+                            th:field="*{address}"
+                            th:errorclass="is-invalid"
+                            class="form-control"
+                            placeholder="Enter the customer's address"
+                            rows="3"
+                            maxlength="255"
+                            required
+                        >
+                        </textarea>
+
+                        <div
+                            class="invalid-feedback"
+                            th:if="${#fields.hasErrors('address')}"
+                            th:errors="*{address}"
+                        ></div>
+                    </div>
+
+                    <!-- EXISTING CUSTOMER INFORMATION -->
+
+                    <div
+                        th:if="${editMode}"
+                        class="customer-readonly-section mb-4"
+                    >
+                        <h6 class="mb-3">Account Overview</h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="customerStatus" class="form-label">
+                                    Customer Status
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="customerStatus"
+                                    class="form-control"
+                                    th:value="${customer.status == 'ACTIVE'
+                  ? 'Active'
+                  : 'Inactive'}"
+                                    disabled
+                                />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="hubCount" class="form-label">
+                                    Owned Hubs
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="hubCount"
+                                    class="form-control"
+                                    th:value="${customer.hubCount}"
+                                    disabled
+                                />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="monthlyCost" class="form-label">
+                                    Monthly Cost
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="monthlyCost"
+                                    class="form-control"
+                                    th:value="${'$' + #numbers.formatDecimal(
+                  customer.monthlyCost, 1, 2)}"
+                                    disabled
+                                />
+                            </div>
+                        </div>
+
+                        <div class="form-text mt-3">
+                            <i class="bi bi-info-circle me-1"></i>
+
+                            These values are calculated automatically based on
+                            hub ownership and subscription plans.
+                        </div>
+                    </div>
+
+                    <!-- NEW CUSTOMER INFORMATION -->
+
+                    <div
+                        th:unless="${editMode}"
+                        class="alert alert-info d-flex align-items-start gap-2 mb-4"
+                    >
+                        <i class="bi bi-info-circle"></i>
+
+                        <div>
+                            <div class="fw-semibold mb-1">
+                                Initial Customer Status
+                            </div>
+
+                            <div class="small">
+                                New customers are initially inactive. Their
+                                status becomes active automatically when their
+                                first hub is registered with a subscription
+                                plan.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+
+                    <div
+                        class="d-flex justify-content-end gap-2 border-top pt-4"
+                    >
+                        <a
+                            th:if="${editMode}"
+                            th:href="@{/customers/{cid}(cid=${cid})}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancel
+                        </a>
+
+                        <a
+                            th:unless="${editMode}"
+                            th:href="@{/customers}"
+                            class="btn btn-outline-secondary"
+                        >
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+
+                            <span
+                                th:text="${editMode
+                        ? 'Save Changes'
+                        : 'Create Customer'}"
+                            >
+                                Create Customer
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </body>
+</html>
